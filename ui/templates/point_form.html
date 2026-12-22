@@ -1,0 +1,10 @@
+{{define "content"}}{{$f := .D.F}}<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror $f}}
+<div class="form-grid">{{input $f "code" "Code, used by the API and imports" "text" "required" "maxlength=30"}}{{choose $f "room_id" "Room" .D.Rooms "required"}}{{choose $f "kind" "Measures" .D.Kinds "required"}}{{input $f "place" "Place in the room" "text" "maxlength=100"}}{{choose $f "against" "Pressure only: other side, empty = outside" .D.Rooms}}</div>
+<h2>Limits for pressure, humidity and temperature</h2>
+<div class="form-grid">{{input $f "action_low" "Lower action limit" "number" "step=any"}}{{input $f "alert_low" "Lower alert limit" "number" "step=any"}}{{input $f "alert_high" "Upper alert limit" "number" "step=any"}}{{input $f "action_high" "Upper action limit" "number" "step=any"}}</div>
+<p class="hint">Leave empty what does not apply. A value that is equal to a limit is still allowed. Pressure is positive if it is higher in this room than on the other side. Particle limits come from the class of the room and depend on whether it is in operation.</p>
+<h2>Readings</h2>
+<div class="form-grid">{{input $f "delay" "Excursion after minutes beyond the limit" "number" "min=0" "max=1440"}}{{input $f "gap" "A reading is valid for at most, minutes" "number" "required" "min=1" "max=44640"}}{{input $f "sensor" "Sensor or instrument, serial number" "text" "maxlength=100"}}{{input $f "cal_due" "Calibration valid until" "date"}}</div>
+<p class="hint">The delay lets a door be opened without an excursion. For counts that are taken by hand, set it to 0, and the valid time to the interval of your sampling plan: 1440 is a day, 10080 a week.</p>
+{{if not .D.New}}{{input $f "reason" "Reason of the change" "text" "required" "maxlength=300"}}{{checkbox $f "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

@@ -1,0 +1,15 @@
+{{define "content"}}
+<div class="page-head"><h1>Reports</h1><div class="actions"><a class="button ghost" href="{{.D.Export}}">Export CSV</a><button type="button" class="ghost" data-print>Print</button></div></div>
+{{formerror .D.F}}<form class="filters" method="get" action="/reports">{{input .D.F "from" "From" "date"}}{{input .D.F "to" "To" "date"}}<button type="submit">Show</button></form>
+<div class="stats">
+<div class="stat"><strong>{{.D.Actions}}</strong><span>excursions beyond an action limit</span></div>
+<div class="stat"><strong>{{.D.Alerts}}</strong><span>beyond an alert limit only</span></div>
+<div class="stat {{if .D.Waiting}}warn{{end}}"><strong>{{.D.Waiting}}</strong><span>of these not closed</span></div>
+<div class="stat"><strong>{{if .D.Assess}}{{dur .D.Assess}}{{else}}-{{end}}</strong><span>average from the end to the assessment</span></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Room</th><th>Point</th><th class="num">Controlled, h</th><th class="num">Mean</th><th class="num">Lowest</th><th class="num">Highest</th><th class="num">Beyond alert</th><th class="num">Within action limits</th><th class="num">Excursions</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/rooms/{{.Room.ID}}">{{.Room.Code}}</a></td><td><a href="/points/{{.Point.ID}}">{{.Point.Code}}</a> <span class="hint">{{.Point.KindName}}, {{.Point.Unit}}</span></td><td class="num">{{printf "%.1f" .Hours}}</td><td class="num">{{if .Hours}}{{.Point.Show .Mean}}{{end}}</td><td class="num">{{if .Values}}{{.Point.Show .Min}}{{end}}</td><td class="num">{{if .Values}}{{.Point.Show .Max}}{{end}}</td><td class="num">{{if .Hours}}{{pct .Beyond}}{{end}}</td><td class="num">{{if .Hours}}{{printf "%.2f" .Good}} %{{end}}</td><td class="num">{{.Actions}} action, {{.Alerts}} alert</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No measuring points yet.</td></tr>{{end}}</tbody></table></div>
+<div class="grid two"><section class="card"><h2>Causes</h2>{{if .D.Causes}}{{bars .D.Causes}}{{else}}<p class="empty">No excursion was assessed.</p>{{end}}</section><section class="card"><h2>Excursions by month</h2>{{if .D.Counts}}{{bars .D.Counts}}{{else}}<p class="empty">No excursions.</p>{{end}}</section></div>
+<p class="hint">Hours count only while a room is not shut down and a valid reading exists. Mean = sum of value × hours ÷ hours. Within action limits = hours not beyond an action limit ÷ controlled hours.</p>
+{{end}}

@@ -1,0 +1,6 @@
+{{define "content"}}{{$f := .D.F}}<section class="card"><h1>{{.D.Title}}</h1><form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror $f}}
+<div class="form-grid">{{input $f "code" "Code" "text" "required" "maxlength=30"}}{{input $f "name" "Name" "text" "required" "maxlength=100"}}{{choose $f "class_id" "Cleanliness class" .D.Classes "required"}}{{if .D.New}}{{choose $f "state" "Occupancy now" .D.States "required"}}{{end}}{{input $f "area" "Floor area, m²" "number" "step=any" "min=0"}}{{input $f "locations" "Sampling locations for a classification" "number" "required" "min=1" "max=500"}}{{input $f "months" "Months between classifications, 0 = not watched" "number" "min=0" "max=60"}}</div>
+{{if not .D.Classes}}<p class="notice">Add a <a href="/classes/new">cleanliness class</a> first.</p>{{end}}
+<p class="hint">Take the number of locations from the table for your floor area in the standard that you follow, for example ISO 14644-1, and the interval from your own procedure.</p>
+{{if not .D.New}}{{checkbox $f "active" "In use"}}{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>{{end}}

@@ -1,0 +1,10 @@
+{{define "content"}}{{$f := .D.F}}<section class="card"><h1>{{.D.Title}}</h1>
+{{if .D.New}}<form class="filters" method="get" action="/classes/new"><div class="field"><label for="f-iso">Work out an ISO class from the formula</label><input id="f-iso" name="iso" type="number" min="1" max="9" step="0.1" value="{{.D.Iso}}"></div><button type="submit" class="ghost">Fill in</button></form>{{end}}
+<form method="post" action="{{.D.Action}}">{{csrf $}}{{formerror $f}}
+<div class="form-grid">{{input $f "name" "Name" "text" "required" "maxlength=60"}}{{input $f "source" "Source of the limits, with its edition" "text" "required" "maxlength=200"}}{{input $f "alert_pc" "Alert limit, % of the class limit, empty = none" "number" "step=any" "min=0" "max=99"}}</div>
+<h2>Highest number of particles per m³</h2>
+<div class="form-grid">{{input $f "rest_05" "≥ 0.5 µm, at rest" "number" "step=any" "min=0"}}{{input $f "rest_5" "≥ 5 µm, at rest" "number" "step=any" "min=0"}}{{input $f "oper_05" "≥ 0.5 µm, in operation" "number" "step=any" "min=0"}}{{input $f "oper_5" "≥ 5 µm, in operation" "number" "step=any" "min=0"}}</div>
+<p class="hint">Leave empty what your standard does not limit. Formula: 10^N × (0.1 ÷ D)^2.08, rounded to three digits, with the class N and the particle size D in µm. Compare the result with the edition of the standard that applies to you.</p>
+{{if not .D.New}}{{input $f "reason" "Reason of the change" "text" "required" "maxlength=300"}}{{checkbox $f "active" "In use"}}<p class="hint">New limits apply to excursions and figures from now on. Classifications keep the limits that they were tested against.</p>{{end}}
+<div class="actions"><button type="submit">Save</button><a class="button ghost" href="{{.D.Back}}">Cancel</a></div></form></section>
+{{if not .D.New}}{{template "history" .D.History}}{{end}}{{end}}

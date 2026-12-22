@@ -1,0 +1,21 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1>{{if can $ "operator"}}<div class="actions"><a class="button" href="/lots/new">Start a lot</a></div>{{end}}</div>
+<div id="live" data-refresh="30">
+<div class="stats">
+<div class="stat"><strong>{{.D.Ready}} of {{len .D.Rooms}}</strong><span>rooms ready for a lot</span></div>
+<div class="stat {{if .D.Beyond}}bad{{end}}"><strong>{{.D.Beyond}}</strong><span>rooms beyond a limit now</span></div>
+<div class="stat {{if .D.Excs}}warn{{end}}"><strong>{{len .D.Excs}}</strong><span>excursions not closed{{if .D.Waiting}}, {{.D.Waiting}} to approve{{end}}</span></div>
+<div class="stat {{if .D.Silent}}warn{{end}}"><strong>{{.D.Silent}}</strong><span>points without current data</span></div>
+<div class="stat"><strong>{{.D.Lots}}</strong><span>lots inside</span></div>
+<div class="stat {{if .D.Outdated}}bad{{end}}"><strong>{{.D.Outdated}}</strong><span>tests or calibrations overdue</span></div>
+</div>
+{{if not .D.Rooms}}<section class="card"><h2>Start here</h2><ol><li>Add the <a href="/classes">cleanliness classes</a> that you use, with their particle limits.</li><li>Add your <a href="/rooms">rooms</a>.</li><li>Add the <a href="/points">measuring points</a> with their limits, then let your data logger send readings or <a href="/import">import a file</a>.</li></ol></section>{{else}}
+<div class="rooms">{{range .D.Rooms}}<a class="room {{.Colour}}" href="/rooms/{{.ID}}"><span class="room-head"><strong>{{.Code}}</strong> {{badge .Colour .Status}}</span><span>{{.Name}} <span class="hint">{{.Class.Name}}, {{.StateName}}</span></span>
+<span class="room-values">{{range .Points}}<span class="v{{if and .Seen (not .Silent)}}{{.Level}}{{end}}"><b>{{template "pointvalue" .}}</b> {{if eq .Kind "pressure"}}to {{.Other}}{{else if eq .Kind "p05"}}≥ 0.5 µm{{else if eq .Kind "p5"}}≥ 5 µm{{else if eq .Kind "humidity"}}humidity{{end}}</span>{{end}}</span>
+<span class="hint">{{if .Ready}}Ready for a lot{{else}}Not ready: {{index .Missing 0}}{{end}}{{if .Lots}} {{len .Lots}} inside.{{end}}</span></a>{{end}}</div>
+<div class="grid two">
+<section class="card"><h2>Pressure cascade</h2>{{range .D.Cascade}}<p class="step"><a href="/rooms/{{.Room.ID}}">{{.Room.Code}}</a> <span class="hint">{{.Room.Class.Name}}</span><strong>{{if .Known}}{{printf "%+.1f" .Pa}} Pa{{else}}not known{{end}}</strong></p>{{end}}<p class="step"><span>Outside</span><strong>0 Pa</strong></p><p class="hint">Sum of the pressure differences on the shortest way from outside.</p></section>
+<section class="card"><h2>Tests and calibrations</h2>{{range .D.Due}}<p>{{template "due" .State}} <a href="{{.Link}}">{{.Name}}</a> {{.What}}{{if not .Date.IsZero}}, due {{date .Date}}{{end}}</p>{{else}}<p class="empty">Nothing is due.</p>{{end}}</section>
+</div>{{end}}
+<h2>Excursions that are not closed</h2>{{template "exctable" .D.Excs}}
+</div>{{end}}

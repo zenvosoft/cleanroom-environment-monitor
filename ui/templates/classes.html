@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Classes</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/classes/new">Add class</a>{{end}}</div></div>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th class="num">≥ 0.5 µm at rest</th><th class="num">≥ 5 µm at rest</th><th class="num">≥ 0.5 µm in operation</th><th class="num">≥ 5 µm in operation</th><th class="num">Alert at</th><th>Source</th><th></th></tr></thead><tbody>
+{{range .D}}<tr><td>{{if can $ "supervisor"}}<a href="/classes/{{.ID}}/edit">{{.Name}}</a>{{else}}{{.Name}}{{end}}</td><td class="num">{{if .Rest05}}{{num .Rest05}}{{else}}-{{end}}</td><td class="num">{{if .Rest5}}{{num .Rest5}}{{else}}-{{end}}</td><td class="num">{{if .Oper05}}{{num .Oper05}}{{else}}-{{end}}</td><td class="num">{{if .Oper5}}{{num .Oper5}}{{else}}-{{end}}</td><td class="num">{{if .AlertPc}}{{num .AlertPc}} %{{end}}</td><td>{{.Source}}</td><td>{{if not .Active}}{{badge "muted" "Not in use"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">No classes yet. Add those that you use, with the limits of your standard.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Highest number of particles per m³. The class limit is the action limit of all particle counts in rooms of this class.</p>
+{{end}}

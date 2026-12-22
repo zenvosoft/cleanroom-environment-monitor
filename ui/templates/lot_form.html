@@ -1,0 +1,5 @@
+{{define "content"}}{{$f := .D.F}}<div class="grid two"><section class="card"><h1>Start a lot</h1><form method="post" action="/lots/new">{{csrf $}}{{formerror $f}}
+{{choose $f "room_id" "Room" .D.Pick "required"}}{{input $f "code" "Lot number" "text" "required" "maxlength=60"}}{{input $f "product" "Product" "text" "maxlength=100"}}{{input $f "from" "In the room since" "datetime-local" "required"}}
+{{input $f "override" "Reason, if the room is not ready" "text" "maxlength=300"}}<p class="hint">Only a quality manager may start a lot in a room that is not ready. The reason stays with the lot.</p>
+<div class="actions"><button type="submit">Start</button><a class="button ghost" href="/lots">Cancel</a></div></form></section>
+<section class="card"><h2>Rooms now</h2>{{range .D.Rooms}}<p><a href="/rooms/{{.ID}}">{{.Code}}</a> {{if .Ready}}{{badge "good" "Ready"}}{{else}}{{badge "warn" "Not ready"}}{{range .Missing}}<br><span class="hint">{{.}}</span>{{end}}{{end}}</p>{{else}}<p class="empty">No rooms yet.</p>{{end}}</section></div>{{end}}

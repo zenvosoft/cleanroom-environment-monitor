@@ -1,0 +1,4 @@
+{{define "content"}}<section class="card"><h1>Settings</h1><form method="post" action="/settings">{{csrf $}}{{formerror .D}}<div class="form-grid">
+{{input .D "soon_days" "Announce calibrations and classifications, days ahead" "number" "required" "min=0" "max=365"}}{{input .D "keep_days" "Keep readings for, days" "number" "required" "min=14" "max=1100"}}</div>
+<p class="hint">The figures of each day, excursions, lots and classifications stay after readings have been deleted. Export the readings before if you must keep them longer. Limits belong to the classes and measuring points.</p>
+<button type="submit">Save</button></form></section>{{end}}

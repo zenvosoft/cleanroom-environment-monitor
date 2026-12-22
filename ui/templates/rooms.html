@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Rooms</h1><div class="actions">{{if can $ "supervisor"}}<a class="button" href="/rooms/new">Add room</a>{{end}}</div></div>
+<form class="filters" method="get" action="/rooms">{{choose .D.F "state" "State" .D.Filters}}{{input .D.F "q" "Search code, name or class" "search"}}<button type="submit">Search</button></form>
+<div class="table-wrap"><table><thead><tr><th>Room</th><th>Class</th><th>Occupancy</th><th>Values</th><th class="num">Open excursions</th><th>Classification</th><th>Ready for a lot</th></tr></thead><tbody>
+{{range .D.Rows}}<tr><td><a href="/rooms/{{.ID}}">{{.Code}}</a> {{.Name}}</td><td>{{.Class.Name}}</td><td>{{.StateName}}</td><td>{{badge .Colour .Status}}</td><td class="num">{{.Open}}</td><td>{{if eq .TestState "none"}}<span class="hint">not planned</span>{{else}}{{template "due" .TestState}}{{if not .TestDue.IsZero}} {{date .TestDue}}{{end}}{{end}}</td><td>{{if .Ready}}{{badge "good" "Yes"}}{{else}}{{badge "muted" "No"}} <span class="hint">{{index .Missing 0}}</span>{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No rooms.</td></tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{end}}

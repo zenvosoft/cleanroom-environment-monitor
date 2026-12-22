@@ -1,0 +1,18 @@
+{{define "content"}}{{$l := .D}}
+<div class="page-head"><h1>Lot {{$l.Code}} {{if $l.To.IsZero}}{{badge "info" "Inside"}}{{end}}</h1><div class="actions"><button type="button" class="ghost" data-print>Print</button></div></div>
+<section class="card"><dl class="facts">
+<dt>Product</dt><dd>{{if $l.Product}}{{$l.Product}}{{else}}-{{end}}</dd>
+<dt>Room</dt><dd><a href="/rooms/{{$l.Room.ID}}">{{$l.Room.Label}}</a></dd>
+<dt>In the room</dt><dd>{{datetime $l.From}} to {{if $l.To.IsZero}}now{{else}}{{datetime $l.To}}{{end}}</dd>
+<dt>Recorded by</dt><dd>{{$l.By}}{{if $l.EndBy}}, end by {{$l.EndBy}}{{end}}</dd>
+{{if $l.Override}}<dt>Room was not ready</dt><dd>{{$l.Override}}</dd>{{end}}
+</dl></section>
+<h2>What was measured meanwhile</h2>
+{{if not $l.Partial.IsZero}}<p class="notice">Readings before {{datetime $l.Partial}} are no longer kept, so the values below are not complete.</p>{{end}}
+<div class="table-wrap"><table><thead><tr><th>Point</th><th>Measures</th><th class="num">Readings</th><th class="num">Mean</th><th class="num">Lowest</th><th class="num">Highest</th><th class="num">Beyond alert</th><th class="num">Beyond action</th></tr></thead><tbody>
+{{range $l.Lines}}<tr><td><a href="/points/{{.Point.ID}}">{{.Point.Code}}</a> {{.Point.Place}}</td><td>{{.Point.KindName}}, {{.Point.Unit}}</td><td class="num">{{if .N}}{{.N}}{{else}}{{badge "warn" "none"}}{{end}}</td><td class="num">{{if .N}}{{.Point.Show .Mean}}{{end}}</td><td class="num">{{if .N}}{{.Point.Show .Min}}{{end}}</td><td class="num">{{if .N}}{{.Point.Show .Max}}{{end}}</td><td class="num">{{.Alert}}</td><td class="num">{{.Action}}</td></tr>
+{{else}}<tr><td colspan="8" class="empty">The room has no measuring points.</td></tr>{{end}}</tbody></table></div>
+<h2>Excursions meanwhile</h2>{{template "exctable" $l.Excs}}
+{{if and $l.To.IsZero (can $ "operator")}}<section class="card"><h2>End</h2><form method="post" action="/lots/{{$l.ID}}/end">{{csrf $}}{{input $l.F "to" "Left the room" "datetime-local" "required"}}<button type="submit">End</button></form></section>{{end}}
+{{template "history" $l.History}}
+{{end}}

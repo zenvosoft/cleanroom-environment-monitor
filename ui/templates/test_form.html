@@ -1,0 +1,4 @@
+{{define "content"}}{{$f := .D.F}}<section class="card"><h1>New classification</h1><form method="post" action="/tests/new">{{csrf $}}{{formerror $f}}
+<div class="form-grid">{{choose $f "room_id" "Room and class" .D.Rooms "required"}}{{choose $f "state" "Tested" .D.States "required"}}{{input $f "at" "Time of the test" "datetime-local" "required"}}{{input $f "litres" "Volume of each sample, litres" "number" "required" "step=any" "min=0.1"}}{{input $f "counter" "Particle counter, serial number" "text" "required" "maxlength=100"}}{{input $f "cal_due" "Its calibration is valid until" "date" "required"}}</div>{{input $f "note" "Note" "text" "maxlength=500"}}
+<p class="hint">The volume must be large enough to find 20 particles at the limit of the largest size: litres = 20 ÷ limit per m³ × 1000, at least 2 litres.</p>
+<div class="actions"><button type="submit">Start</button><a class="button ghost" href="/tests">Cancel</a></div></form></section>{{end}}

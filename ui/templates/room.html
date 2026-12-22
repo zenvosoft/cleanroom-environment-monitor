@@ -1,0 +1,18 @@
+{{define "content"}}{{$r := .D}}
+<div class="page-head"><h1>{{$r.Label}} {{badge $r.Colour $r.Status}}</h1><div class="actions">{{if and $r.Active (can $ "operator")}}<a class="button" href="/lots/new?room={{$r.ID}}">Start a lot</a><a class="button ghost" href="/tests/new?room={{$r.ID}}">New classification</a>{{end}}{{if can $ "supervisor"}}<a class="button ghost" href="/rooms/{{$r.ID}}/edit">Edit</a>{{end}}</div></div>
+<p>{{$r.Class.Name}}, {{$r.StateName}} <span class="hint">{{if $r.Area}}{{num $r.Area}} m²{{end}}{{if $r.HasDew}} Dew point {{printf "%.1f" $r.Dew}} °C, from temperature and humidity{{end}}</span></p>
+{{if $r.Active}}{{if $r.Ready}}<p class="notice good">Ready for a lot.</p>{{else}}<div class="notice">Not ready for a lot:<ul>{{range $r.Missing}}<li>{{.}}</li>{{end}}</ul></div>{{end}}{{end}}
+<div class="page-head"><h2>Measuring points</h2>{{if can $ "supervisor"}}<div class="actions"><a class="button ghost" href="/points/new?room={{$r.ID}}">Add measuring point</a></div>{{end}}</div>
+{{template "pointtable" $r.All}}
+<h2>Excursions</h2>{{template "exctable" $r.Excs}}
+<div class="grid two">
+<section class="card"><h2>Lots</h2>{{range $r.Recent}}<p><a href="/lots/{{.ID}}">{{.Code}}</a> {{.Product}} <span class="hint">{{datetime .From}} to {{if .To.IsZero}}now{{else}}{{datetime .To}}{{end}}</span></p>{{else}}<p class="empty">No lots yet.</p>{{end}}</section>
+<section class="card"><h2>Classifications</h2>{{if ne $r.TestState "none"}}<p>{{template "due" $r.TestState}}{{if not $r.TestDue.IsZero}} until {{date $r.TestDue}}{{end}}</p>{{end}}{{range $r.Tests}}<p><a href="/tests/{{.ID}}">{{.No}}</a> {{date .At}}, {{.Class}} {{if eq .State "rest"}}at rest{{else}}in operation{{end}} {{template "teststatus" .}}</p>{{else}}<p class="empty">No classification yet.</p>{{end}}</section>
+{{if can $ "operator"}}<section class="card"><h2>Change the occupancy</h2><form method="post" action="/rooms/{{$r.ID}}/state">{{csrf $}}{{choose $r.F "state" "New state" $r.States "required"}}{{input $r.F "at" "From" "datetime-local" "required"}}{{input $r.F "reason" "Reason" "text" "required" "maxlength=300"}}<p class="hint">While a room is shut down, its limits do not apply and its hours are not counted.</p><button type="submit">Change</button></form></section>{{end}}
+<section class="card"><h2>Occupancy</h2>{{range $r.Changes}}<p>{{if .At.IsZero}}From the start{{else}}{{datetime .At}}{{end}}: {{if eq .State "operation"}}In operation{{else if eq .State "rest"}}At rest{{else}}Shut down{{end}}. {{.Reason}} <span class="hint">{{.By}}</span></p>{{end}}</section>
+</div>
+{{template "history" $r.History}}
+{{end}}
+{{define "pointtable"}}<div class="table-wrap"><table><thead><tr><th>Point</th><th>Measures</th><th class="num">Value</th><th>Allowed now</th><th>Status</th><th>Latest</th><th>Calibration</th></tr></thead><tbody>
+{{range .}}<tr><td><a href="/points/{{.ID}}">{{.Code}}</a> {{.Place}}</td><td>{{.KindName}}{{if eq .Kind "pressure"}} <span class="hint">against {{.Other}}</span>{{end}}</td><td class="num">{{template "pointvalue" .}}</td><td>{{.Limits.Range}}</td><td>{{badge .Colour .Status}}</td><td>{{if .Seen}}{{ago .Now.At}}{{end}}</td><td>{{if eq .CalState "none"}}<span class="hint">no date</span>{{else}}{{template "due" .CalState}} {{date .CalDue}}{{end}}</td></tr>
+{{else}}<tr><td colspan="7" class="empty">No measuring points yet.</td></tr>{{end}}</tbody></table></div>{{end}}

@@ -1,0 +1,16 @@
+{{define "history"}}<section class="card"><h2>History</h2>
+{{if .}}<ul class="history">{{range .}}<li><span class="hint">{{datetime .CreatedAt}}</span> <strong>{{.Actor}}</strong> {{.Action}}{{if .Detail}}: {{.Detail}}{{end}}</li>{{end}}</ul>{{else}}<p class="empty">Nothing recorded yet.</p>{{end}}</section>{{end}}
+
+{{define "excstatus"}}{{if eq .Level 2}}{{badge "bad" "Action limit"}}{{else}}{{badge "warn" "Alert limit"}}{{end}} {{if eq .Status "open"}}{{badge "muted" "Open"}}{{else if eq .Status "acknowledged"}}{{badge "info" "Acknowledged"}}{{else if eq .Status "assessed"}}{{badge "warn" "Waiting for approval"}}{{else}}{{badge "good" "Closed"}}{{end}}{{end}}
+
+{{define "exctable"}}<div class="table-wrap"><table><thead><tr><th>Excursion</th><th>Room and point</th><th>What</th><th class="num">Worst</th><th class="num">Limit</th><th>From</th><th class="num">Lasted</th><th>Lots inside</th><th>Status</th></tr></thead><tbody>
+{{range .}}<tr><td><a href="/excursions/{{.ID}}">{{.No}}</a></td><td><a href="/rooms/{{.Room.ID}}">{{.Room.Code}}</a> {{.Point.Code}}</td><td>{{.Point.KindName}} {{if .Low}}too low{{else}}too high{{end}}{{if gt .Times 1}} <span class="hint">{{.Times}} times</span>{{end}}</td><td class="num">{{.Point.Show .Worst}} {{.Point.Unit}}</td><td class="num">{{.Point.Show .Limit}}</td><td>{{datetime .From}}</td><td class="num">{{dur .Length}}{{if not .Ended}} <span class="hint">so far</span>{{end}}</td><td>{{range $i, $l := .Lots}}{{if $i}}, {{end}}<a href="/lots/{{$l.ID}}">{{$l.Code}}</a>{{else}}<span class="hint">none</span>{{end}}</td><td>{{template "excstatus" .}}</td></tr>
+{{else}}<tr><td colspan="9" class="empty">No excursions.</td></tr>{{end}}</tbody></table></div>{{end}}
+
+{{define "due"}}{{if eq . "over"}}{{badge "bad" "Overdue"}}{{else if eq . "soon"}}{{badge "warn" "Due soon"}}{{else if eq . "never"}}{{badge "bad" "Never done"}}{{else if eq . "failed"}}{{badge "bad" "Not passed"}}{{else if eq . "valid"}}{{badge "good" "Valid"}}{{else}}{{badge "muted" "No date"}}{{end}}{{end}}
+
+{{define "chart"}}<svg class="chart" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Values over time">{{range .Alert}}<path class="alert" d="M0 {{.}}H1000"/>{{end}}{{range .Action}}<path class="limit" d="M0 {{.}}H1000"/>{{end}}<path d="{{.Line}}"/></svg>{{end}}
+
+{{define "pointvalue"}}{{if .Seen}}{{.Show .Now.Value}} {{.Unit}}{{else}}-{{end}}{{end}}
+
+{{define "teststatus"}}{{if eq .Status "draft"}}{{badge "muted" "Draft"}}{{else if eq .Status "rejected"}}{{badge "muted" "Rejected"}}{{else}}{{if .Pass}}{{badge "good" "Passed"}}{{else}}{{badge "bad" "Not passed"}}{{end}}{{if eq .Status "submitted"}} {{badge "warn" "Waiting for approval"}}{{end}}{{end}}{{end}}

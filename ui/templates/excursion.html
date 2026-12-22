@@ -1,0 +1,21 @@
+{{define "content"}}{{$e := .D}}
+<div class="page-head"><h1>{{$e.No}} {{$e.Point.KindName}} {{if $e.Low}}too low{{else}}too high{{end}} {{template "excstatus" $e.Excursion}}</h1><div class="actions"><a class="button ghost" href="/rooms/{{$e.Room.ID}}">Room</a><a class="button ghost" href="/points/{{$e.Point.ID}}">Measuring point</a><button type="button" class="ghost" data-print>Print</button></div></div>
+<section class="card"><dl class="facts">
+<dt>Room</dt><dd>{{$e.Room.Label}}</dd>
+<dt>Measuring point</dt><dd>{{$e.Point.Code}} {{$e.Point.Place}}</dd>
+<dt>Worst value</dt><dd>{{$e.Point.Show $e.Worst}} {{$e.Point.Unit}}, limit {{$e.Point.Show $e.Limit}}</dd>
+<dt>Time</dt><dd>{{datetime $e.Excursion.From}} to {{if $e.Ended}}{{datetime $e.Last}}, {{dur $e.Length}}{{else}}now, latest reading beyond the limit {{datetime $e.Last}}{{end}}{{if gt $e.Times 1}}, {{$e.Times}} times in this period{{end}}</dd>
+<dt>Lots inside</dt><dd>{{range $e.Lots}}<a href="/lots/{{.ID}}">{{.Code}}</a> {{.Product}} <span class="hint">{{datetime .From}} to {{if .To.IsZero}}now{{else}}{{datetime .To}}{{end}}</span><br>{{else}}none recorded{{end}}</dd>
+{{if $e.AckBy}}<dt>Taken by</dt><dd>{{$e.AckBy}} on {{datetime $e.AckAt}}: {{$e.Plan}}</dd>{{end}}
+{{if $e.AssessBy}}<dt>Cause</dt><dd>{{$e.CauseName}}</dd><dt>Effect</dt><dd>{{$e.ImpactName}}. {{$e.Text}}</dd><dt>Done</dt><dd>{{$e.Action}}</dd><dt>Assessed by</dt><dd>{{$e.AssessBy}} on {{datetime $e.AssessAt}}</dd>{{end}}
+{{if $e.ApproveBy}}<dt>Approved by</dt><dd>{{$e.ApproveBy}} on {{datetime $e.ApproveAt}}</dd>{{end}}
+</dl></section>
+{{if $e.Returned}}<p class="notice">Sent back by {{$e.ReturnedBy}}: {{$e.Returned}}</p>{{end}}
+<section class="card"><h2>Values around it, {{$e.Point.Unit}} <span class="key"><i class="ka">alert limit</i> <i class="kb">action limit</i></span></h2>{{if $e.Chart.Any}}{{template "chart" $e.Chart}}<div class="scale"><span>{{datetime $e.ExcursionPage.From}}</span><span>{{num $e.Chart.Low}} to {{num $e.Chart.Top}} {{$e.Point.Unit}}</span><span>{{datetime $e.To}}</span></div>{{else}}<p class="empty">The readings are no longer kept.</p>{{end}}</section>
+{{if and (or (eq $e.Status "open") (eq $e.Status "acknowledged")) (can $ "operator")}}<div class="grid two">
+<section class="card"><h2>Take care of it</h2><form method="post" action="/excursions/{{$e.ID}}/acknowledge">{{csrf $}}{{input $e.Ack "plan" "What will be done, and when" "text" "required" "maxlength=300"}}<button type="submit">{{if eq $e.Status "open"}}Acknowledge{{else}}Change the plan{{end}}</button></form></section>
+<section class="card"><h2>Assess</h2><form method="post" action="/excursions/{{$e.ID}}/assess">{{csrf $}}{{formerror $e.Assess}}{{choose $e.Assess "cause" "Cause" $e.Causes "required"}}{{choose $e.Assess "impact" "Effect on products" $e.Impacts "required"}}{{textarea $e.Assess "text" "Why" "required" "maxlength=2000"}}{{textarea $e.Assess "action" "What was done" "required" "maxlength=2000"}}<p class="hint">{{if eq $e.Level 2}}A quality manager other than you must approve it.{{else}}Only the alert limit was passed, so it is closed at once.{{end}}</p><button type="submit">Assess</button></form></section>
+</div>{{end}}
+{{if and (eq $e.Status "assessed") (can $ "supervisor")}}<section class="card"><h2>Approve</h2>{{if $e.Mine}}<p>You assessed this excursion. A second person must approve it.</p>{{else}}<form method="post" action="/excursions/{{$e.ID}}/decide">{{csrf $}}<div class="field"><label for="f-reason">Remark, needed to send it back</label><input id="f-reason" name="reason" type="text" maxlength="500"></div><div class="actions"><button type="submit" name="result" value="approve">Approve and close</button><button type="submit" name="result" value="reject" class="ghost">Send back</button></div></form>{{end}}</section>{{end}}
+{{template "history" $e.History}}
+{{end}}

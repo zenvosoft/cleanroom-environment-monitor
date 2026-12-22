@@ -1,0 +1,22 @@
+{{define "content"}}{{$t := .D}}
+<div class="page-head"><h1>{{$t.No}} {{$t.Room.Label}} {{template "teststatus" $t.Test}}</h1><div class="actions"><button type="button" class="ghost" data-print>Print</button></div></div>
+<section class="card"><dl class="facts">
+<dt>Class</dt><dd>{{$t.Class}} {{if eq $t.State "rest"}}at rest{{else}}in operation{{end}}</dd>
+<dt>Limits per m³</dt><dd>{{if $t.Limit05}}{{num $t.Limit05}} of ≥ 0.5 µm{{end}}{{if and $t.Limit05 $t.Limit5}}, {{end}}{{if $t.Limit5}}{{num $t.Limit5}} of ≥ 5 µm{{end}}</dd>
+<dt>Tested</dt><dd>{{datetime $t.At}}, entered by {{$t.By}}</dd>
+<dt>Samples</dt><dd>{{num $t.Litres}} litres each, at least {{printf "%.1f" $t.MinLitres}} are needed</dd>
+<dt>Counter</dt><dd>{{$t.Counter}}, calibration valid until {{date $t.CalDue}}</dd>
+<dt>Locations</dt><dd>{{len $t.Places}} of {{$t.Need}}</dd>
+{{if $t.Note}}<dt>Note</dt><dd>{{$t.Note}}</dd>{{end}}
+{{if $t.DoneBy}}<dt>Submitted by</dt><dd>{{$t.DoneBy}}</dd>{{end}}
+{{if $t.ApproveBy}}<dt>{{if eq $t.Status "approved"}}Approved by{{else}}Rejected by{{end}}</dt><dd>{{$t.ApproveBy}} on {{datetime $t.ApproveAt}}{{if $t.Reason}}: {{$t.Reason}}{{end}}</dd>{{end}}
+</dl></section>
+<div class="table-wrap"><table><thead><tr><th>Location</th><th>Counts of ≥ 0.5 µm and ≥ 5 µm</th><th class="num">≥ 0.5 µm per m³</th><th class="num">≥ 5 µm per m³</th><th>Result</th></tr></thead><tbody>
+{{range $t.Places}}<tr><td>{{.Name}}</td><td>{{range .Samples}}<div class="sample">{{num .Count05}} and {{num .Count5}} <span class="hint">{{.By}}</span>{{if and (eq $t.Status "draft") (can $ "operator")}}<form method="post" action="/samples/{{.ID}}/delete">{{csrf $}}<button type="submit" class="ghost small">Remove</button></form>{{end}}</div>{{end}}</td><td class="num">{{printf "%.0f" .Mean05}}</td><td class="num">{{printf "%.0f" .Mean5}}</td><td>{{if .Pass}}{{badge "good" "Within limits"}}{{else}}{{badge "bad" "Too many"}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5" class="empty">No counts yet.</td></tr>{{end}}</tbody></table></div>
+<p class="hint">Particles per m³ = mean count of the location ÷ litres × 1000. The room passes if no location is above a limit.</p>
+{{if and (eq $t.Status "draft") (can $ "operator")}}<div class="grid two"><section class="card"><h2>Add a count</h2><form method="post" action="/tests/{{$t.ID}}/samples">{{csrf $}}{{formerror $t.F}}<div class="form-grid">{{input $t.F "place" "Location" "text" "required" "maxlength=60"}}{{input $t.F "count_05" "Particles ≥ 0.5 µm in the sample" "number" "required" "step=any" "min=0"}}{{input $t.F "count_5" "Of these ≥ 5 µm" "number" "step=any" "min=0"}}</div><p class="hint">Enter several counts for one location to average them.</p><button type="submit">Add</button></form></section>
+<section class="card"><h2>Submit</h2><p>Nothing can be changed afterwards.</p><form method="post" action="/tests/{{$t.ID}}/submit">{{csrf $}}<button type="submit">Submit for approval</button></form></section></div>{{end}}
+{{if and (eq $t.Status "submitted") (can $ "supervisor")}}<section class="card"><h2>Approve</h2>{{if $t.Mine}}<p>You submitted this test. A second person must approve it.</p>{{else}}<form method="post" action="/tests/{{$t.ID}}/decide">{{csrf $}}<div class="field"><label for="f-reason">Remark, needed to reject it</label><input id="f-reason" name="reason" type="text" maxlength="500"></div><div class="actions"><button type="submit" name="result" value="approve">Approve</button><button type="submit" name="result" value="reject" class="ghost">Reject</button></div></form>{{end}}</section>{{end}}
+{{template "history" $t.History}}
+{{end}}
